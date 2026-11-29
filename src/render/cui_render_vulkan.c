@@ -15,7 +15,7 @@
 #include "../cui_internal.h"
 #include "cui/cui_render.h"
 
-#if defined(CUI_VULKAN) && defined(__linux__)
+#if defined(CUI_VULKAN) && defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
 
 #ifdef CUI_WAYLAND   /* the app's window is a Wayland one (CUI_PLATFORM=wayland), otherwise an X11 one */
 #define VK_USE_PLATFORM_WAYLAND_KHR

@@ -1,4 +1,6 @@
-#if !defined(_WIN32) && !defined(_POSIX_C_SOURCE)
+#include <cui/q_os.h>
+
+#if !defined(Q_OS_WIN) && !defined(_POSIX_C_SOURCE)
 #define _POSIX_C_SOURCE 200809L
 #endif
 /* Measures wall time per frame (build + layout + paint) for gallery pages,
@@ -9,7 +11,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
-#if defined(_WIN32)
+#if defined(Q_OS_WIN)
 #include <windows.h>
 static double now(void) { LARGE_INTEGER f, c; QueryPerformanceFrequency(&f); QueryPerformanceCounter(&c); return (double)c.QuadPart / f.QuadPart; }
 #else

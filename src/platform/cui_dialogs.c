@@ -4,13 +4,9 @@
  * iOS (its own delegate provides both) define these in their backend file. */
 #include "cui_platform.h"
 
-#if defined(__APPLE__)
-#include <TargetConditionals.h>
-#endif
-
-#if defined(__ANDROID__) || TARGET_OS_IPHONE
+#if defined(Q_OS_ANDROID) || defined(Q_OS_IOS)
 /* both functions are in the android / ios backend */
-#elif defined(_WIN32)
+#elif defined(Q_OS_WIN)
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
@@ -194,7 +190,7 @@ static bool cui__spawn_detached(const char *prog, const char *arg) {
     return WIFEXITED(status) && WEXITSTATUS(status) == 0;
 }
 
-#if !defined(__APPLE__)
+#if !defined(Q_OS_MACOS)
 /* 1 present, 0 missing, -1 unknown; looked up once per tool. */
 static bool cui__have(const char *tool) {
     static int zenity = -1, kdialog = -1, xdg = -1;
@@ -209,7 +205,7 @@ static bool cui__have(const char *tool) {
 #endif
 
 
-#if defined(__APPLE__) && !TARGET_OS_IPHONE
+#if defined(Q_OS_MACOS)
 static void cui__applescript_quote(char *dst, size_t cap, const char *src) {
     size_t o = 0;
     for (const char *p = src ? src : ""; *p && o + 3 < cap; p++) {

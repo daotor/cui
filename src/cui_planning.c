@@ -405,7 +405,7 @@ static int cui__week_calendar_ex_body(cui_ctx *ui, const char *id_str, cui_date 
     if (tday < 0 || tday > 6) tday = -1;
     time_t tn = time(NULL);
     struct tm lt;
-#if defined(_WIN32)
+#if defined(Q_OS_WIN)
     localtime_s(&lt, &tn);
 #else
     localtime_r(&tn, &lt);

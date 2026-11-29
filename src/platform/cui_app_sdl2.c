@@ -38,7 +38,7 @@ static const char *cui__sdl_get_clip(void *user) {
     return app->clipboard;
 }
 
-#if !defined(_WIN32)
+#if !defined(Q_OS_WIN)
 /* Sets an environment variable for SDL_Init to read, unless the user set it.
  * True when it was set here, so it can be removed again. */
 static bool cui__sdl_env_set(const char *name, const char *value) {
@@ -85,7 +85,7 @@ bool cui__plat_init(cui_app *app) {
      * has read them, so neither a later app in this process nor a child
      * process inherits this app's ID. */
     if (app->desc.app_id) SDL_SetHint("SDL_APP_ID", app->desc.app_id);
-#if !defined(_WIN32)
+#if !defined(Q_OS_WIN)
     bool set_x11 = cui__sdl_env_set("SDL_VIDEO_X11_WMCLASS", app->desc.app_id);
     bool set_wayland = cui__sdl_env_set("SDL_VIDEO_WAYLAND_WMCLASS", app->desc.app_id);
 #endif
@@ -94,7 +94,7 @@ bool cui__plat_init(cui_app *app) {
     SDL_SetHint(SDL_HINT_IME_SHOW_UI, "1");
 #endif
     int init = SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS);
-#if !defined(_WIN32)
+#if !defined(Q_OS_WIN)
     if (set_x11) unsetenv("SDL_VIDEO_X11_WMCLASS");
     if (set_wayland) unsetenv("SDL_VIDEO_WAYLAND_WMCLASS");
 #endif

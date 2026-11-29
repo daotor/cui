@@ -2,29 +2,31 @@
  * entered (or reloaded) into a buffer the browser owns; sorting and
  * filtering keep an index that is rebuilt only when the listing, the sort or
  * the filter changes; the list builds only the rows in view. */
-#if !defined(_WIN32) && !defined(_POSIX_C_SOURCE)
+#include "cui/q_os.h"
+
+#if !defined(Q_OS_WIN) && !defined(_POSIX_C_SOURCE)
 #define _POSIX_C_SOURCE 200809L
 #endif
-#if defined(__APPLE__) && !defined(_DARWIN_C_SOURCE)
+#if defined(Q_OS_MACOS) && !defined(_DARWIN_C_SOURCE)
 #define _DARWIN_C_SOURCE
 #endif
 #include "cui_internal.h"
 #include <time.h>
 
-#if defined(_WIN32)
+#if defined(Q_OS_WIN)
 #include <windows.h>
-#elif !defined(__wasm__) && !defined(__EMSCRIPTEN__) && !defined(CUI_NO_FILESYSTEM)
+#elif !defined(Q_OS_WASM) && !defined(CUI_NO_FILESYSTEM)
 #include <dirent.h>
 #include <sys/stat.h>
-#if defined(__linux__)
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
 #include <mntent.h>
-#elif defined(__APPLE__)
+#elif defined(Q_OS_MACOS)
 #include <sys/mount.h>
 #endif
 #endif
 
 
-#if defined(_WIN32)
+#if defined(Q_OS_WIN)
 #define CUI__SEP '\\'
 #else
 #define CUI__SEP '/'
@@ -37,7 +39,7 @@
 /* Listing a folder on the local disk                                       */
 /* ------------------------------------------------------------------------ */
 
-#if defined(_WIN32)
+#if defined(Q_OS_WIN)
 int cui_fs_list(void *user, const char *path, cui_file_entry *out, int cap, char *names, size_t names_cap, bool hidden) {
     (void)user;
     wchar_t wpath[CUI__FB_PATH + 4];
@@ -68,7 +70,7 @@ int cui_fs_list(void *user, const char *path, cui_file_entry *out, int cap, char
     FindClose(h);
     return count;
 }
-#elif defined(__wasm__) || defined(__EMSCRIPTEN__) || defined(CUI_NO_FILESYSTEM)
+#elif defined(Q_OS_WASM) || defined(CUI_NO_FILESYSTEM)
 int cui_fs_list(void *user, const char *path, cui_file_entry *out, int cap, char *names, size_t names_cap, bool hidden) {
     (void)user; (void)path; (void)out; (void)cap; (void)names; (void)names_cap; (void)hidden;
     return -1;   /* no local disk */
@@ -200,7 +202,7 @@ static const char *cui__file_date(cui_ctx *ui, int64_t t, time_t now) {
     if (t <= 0) return "";
     time_t tt = (time_t)t;
     struct tm a, b;
-#if defined(_WIN32)
+#if defined(Q_OS_WIN)
     localtime_s(&a, &tt); localtime_s(&b, &now);
 #else
     localtime_r(&tt, &a); localtime_r(&now, &b);
@@ -350,7 +352,7 @@ static bool cui__fb_below(const char *path, const char *root) {
     if (!n) return false;
     for (size_t i = 0; i < n; i++) {
         if (!path[i]) return false;
-#if defined(_WIN32)
+#if defined(Q_OS_WIN)
         if (cui__is_sep(path[i]) && cui__is_sep(root[i])) continue;
         if (cui__ascii_lower(path[i]) != cui__ascii_lower(root[i])) return false;
 #else
@@ -360,7 +362,7 @@ static bool cui__fb_below(const char *path, const char *root) {
     return cui__is_sep(root[n - 1]) || !path[n] || cui__is_sep(path[n]);
 }
 
-#if defined(__linux__) && !defined(CUI_NO_FILESYSTEM)
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID) && !defined(CUI_NO_FILESYSTEM)
 /** Leave kernel, runtime and container mounts out of the user-facing list. */
 static bool cui__fb_user_mount(const struct mntent *m) {
     const char *p = m->mnt_dir, *type = m->mnt_type;
@@ -380,7 +382,7 @@ static bool cui__fb_user_mount(const struct mntent *m) {
 /** Snapshot native drives/mounts on first use or refresh, without extra libraries. */
 static void cui__fb_default_places(cui_ctx *ui, cui__fb_state *s) {
     const char *home = getenv("HOME");
-#if defined(_WIN32)
+#if defined(Q_OS_WIN)
     if (!home) home = getenv("USERPROFILE");
 #endif
     s->places_n = 0; s->places_init = true;
@@ -395,7 +397,7 @@ static void cui__fb_default_places(cui_ctx *ui, cui__fb_state *s) {
             cui__fb_add_place(ui, s, path, lab[k], k == 0 ? CUI_ICON_HOUSE : k == 3 ? CUI_ICON_DOWNLOAD : CUI_ICON_FOLDER, false);
         }
     }
-#if defined(_WIN32) && !defined(CUI_NO_FILESYSTEM)
+#if defined(Q_OS_WIN) && !defined(CUI_NO_FILESYSTEM)
     DWORD drives = GetLogicalDrives();
     for (int k = 0; k < 26; k++) {
         if (!(drives & ((DWORD)1 << k))) continue;
@@ -415,9 +417,9 @@ static void cui__fb_default_places(cui_ctx *ui, cui__fb_state *s) {
         snprintf(label, sizeof label, "%s (%c:)", *utf8 ? utf8 : fallback, path[0]);
         cui__fb_add_place(ui, s, path, label, type == DRIVE_REMOTE ? CUI_ICON_LINK : CUI_ICON_MONITOR, true);
     }
-#elif !defined(__wasm__) && !defined(__EMSCRIPTEN__) && !defined(CUI_NO_FILESYSTEM)
+#elif !defined(Q_OS_WASM) && !defined(CUI_NO_FILESYSTEM)
     cui__fb_add_place(ui, s, "/", "File system", CUI_ICON_MONITOR, true);
-#if defined(__linux__)
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     FILE *mounts = setmntent("/proc/self/mounts", "r");
     if (mounts) {
         struct mntent *m;
@@ -428,7 +430,7 @@ static void cui__fb_default_places(cui_ctx *ui, cui__fb_state *s) {
         }
         endmntent(mounts);
     }
-#elif defined(__APPLE__)
+#elif defined(Q_OS_MACOS)
     struct statfs *mounts;
     int count = getmntinfo(&mounts, MNT_NOWAIT);
     for (int k = 0; k < count; k++) {
@@ -557,9 +559,9 @@ static void cui__fb_build_places(cui__fb_frame *f) {
         if (!pp || !*pp) continue;
         const char *label = places ? pp : s->places[k].label;
         if (!places && s->places[k].volume && !volumes) {
-#if defined(_WIN32)
+#if defined(Q_OS_WIN)
             cui__fb_places_heading(ui, "Drives");
-#elif defined(__APPLE__)
+#elif defined(Q_OS_MACOS)
             cui__fb_places_heading(ui, "Volumes");
 #else
             cui__fb_places_heading(ui, "Devices");

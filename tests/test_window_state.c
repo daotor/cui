@@ -90,7 +90,7 @@ int main(int argc, char **argv) {
         return 0;
     }
     const char *backend = cui_app_backend(app);
-#if defined(_WIN32) || defined(__APPLE__)
+#if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
     strict = true;   /* the system carries out state changes with every backend */
 #endif
     printf("backend=%s strict=%d custom_title_bar=%d\n", backend, strict, custom);

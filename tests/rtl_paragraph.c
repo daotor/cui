@@ -1,7 +1,9 @@
-#if !defined(_WIN32) && !defined(_POSIX_C_SOURCE)
+#include <cui/q_os.h>
+
+#if !defined(Q_OS_WIN) && !defined(_POSIX_C_SOURCE)
 #define _POSIX_C_SOURCE 200809L
 #endif
-#if defined(_WIN32)
+#if defined(Q_OS_WIN)
 #include <windows.h>
 #else
 #include <time.h>
@@ -10,7 +12,7 @@
 #include "rtl_layout.c"
 #undef main
 static double now(void) {
-#if defined(_WIN32)
+#if defined(Q_OS_WIN)
     LARGE_INTEGER f,c; QueryPerformanceFrequency(&f); QueryPerformanceCounter(&c); return (double)c.QuadPart/f.QuadPart;
 #else
     struct timespec t; clock_gettime(CLOCK_MONOTONIC,&t); return t.tv_sec+t.tv_nsec*1e-9;

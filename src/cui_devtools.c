@@ -1723,7 +1723,7 @@ cui_schedule_result cui_schedule_picker_ex(cui_ctx *ui, const char *id_str, char
  * where it sits (x and width in key units, row) */
 typedef struct { const char *label; cui_key key; uint8_t mod; float x, w; int row; } cui__km_key;
 
-#if defined(__APPLE__)
+#if defined(Q_OS_APPLE)
 #define CUI__KM_SUPER "Cmd"
 #define CUI__KM_ALT "Opt"
 #else

@@ -19,7 +19,9 @@
  * clicks it, types into whatever field has focus, scrolls what scrolls, drags,
  * presses Escape, Tab and arrows, sometimes resizes the window or switches
  * theme, and sometimes leaves it alone for a while. */
-#if defined(__linux__)
+#include <cui/q_os.h>
+
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID) && !defined(_GNU_SOURCE)
 #define _GNU_SOURCE 1   /* dladdr, for --sites */
 #endif
 #define cui_app_run soak_app_run
@@ -37,7 +39,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-#if defined(__linux__)
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
 #include <dlfcn.h>
 #include <malloc.h>
 #include <sys/resource.h>
@@ -86,7 +88,7 @@ static double now_s(void) {
     return (double)t.tv_sec + t.tv_nsec * 1e-9;
 }
 static double rss_mb(void) {
-#if defined(__linux__)
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     long pages = 0, res = 0;
     FILE *f = fopen("/proc/self/statm", "r");
     if (f) { if (fscanf(f, "%ld %ld", &pages, &res) != 2) res = 0; fclose(f); }
@@ -96,7 +98,7 @@ static double rss_mb(void) {
 #endif
 }
 static double heap_mb(void) {
-#if defined(__linux__) && defined(__GLIBC__) && (__GLIBC__ > 2 || (__GLIBC__ == 2 && __GLIBC_MINOR__ >= 33))
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID) && defined(__GLIBC__) && (__GLIBC__ > 2 || (__GLIBC__ == 2 && __GLIBC_MINOR__ >= 33))
     struct mallinfo2 m = mallinfo2();
     return (double)m.uordblks / (1024.0 * 1024.0);
 #else
@@ -104,7 +106,7 @@ static double heap_mb(void) {
 #endif
 }
 static double cpu_s(void) {
-#if defined(__linux__)
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     struct rusage u;
     getrusage(RUSAGE_SELF, &u);
     return u.ru_utime.tv_sec + u.ru_utime.tv_usec * 1e-6 + u.ru_stime.tv_sec + u.ru_stime.tv_usec * 1e-6;
@@ -131,7 +133,7 @@ static void live_del(soak_hdr *h) {
     for (size_t j = (i + 1) & (SOAK_LIVE - 1); live_tab[j]; j = (j + 1) & (SOAK_LIVE - 1)) { soak_hdr *x = live_tab[j]; live_tab[j] = NULL; live_add(x); }
 }
 static void dump_sites(void) {
-#if defined(__linux__)
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     typedef struct { void *site; size_t bytes; int n; } agg;
     static agg a[4096];
     int na = 0;
@@ -163,7 +165,7 @@ static void count_call(void *site, void *site2, size_t n) {
     }
 }
 static void dump_calls(void) {
-#if defined(__linux__)
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     for (int i = 0; i < 512 && calls_tab[i].site; i++) for (int j = i + 1; j < 512 && calls_tab[j].site; j++)
         if (calls_tab[j].calls > calls_tab[i].calls) { soak_calls t = calls_tab[i]; calls_tab[i] = calls_tab[j]; calls_tab[j] = t; }
     printf("  allocation calls after warm-up by caller:\n");
@@ -501,7 +503,7 @@ static int run_headless(const cui_app_desc *desc, void (*frame)(cui_ctx *, void 
 }
 
 /* ---- windowed: a real window, real events through XTest ---- */
-#if defined(__linux__) && !defined(CUI_SOAK_NO_X11)
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID) && !defined(CUI_SOAK_NO_X11)
 #include <X11/Xlib.h>
 #include <X11/keysym.h>
 #include <pthread.h>

@@ -1,4 +1,6 @@
-#if !defined(_WIN32) && !defined(__APPLE__) && !defined(_POSIX_C_SOURCE)
+#include <cui/q_os.h>
+
+#if !defined(Q_OS_WIN) && !defined(Q_OS_MACOS) && !defined(_POSIX_C_SOURCE)
 #define _POSIX_C_SOURCE 200809L
 #endif
 /* Renderer bench: the component gallery in a real window, driven fast, so that every renderer
@@ -40,7 +42,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#if defined(_WIN32)
+#if defined(Q_OS_WIN)
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
@@ -67,7 +69,7 @@ static const int gb_sizes[][2] = { { 1240, 820 }, { 960, 700 }, { 700, 860 }, { 
 /* ---- what the process can tell about itself ---- */
 
 static double gb_wall(void) {
-#if defined(_WIN32)
+#if defined(Q_OS_WIN)
     LARGE_INTEGER f, c;
     QueryPerformanceFrequency(&f);
     QueryPerformanceCounter(&c);
@@ -83,7 +85,7 @@ static double gb_wall(void) {
 static void gb_sleep_until(double t) {
     double left = t - gb_wall();
     if (left <= 0) return;
-#if defined(_WIN32)
+#if defined(Q_OS_WIN)
     static HANDLE timer;
     if (!timer) timer = CreateWaitableTimerExW(NULL, NULL, 0x2 /* CREATE_WAITABLE_TIMER_HIGH_RESOLUTION */, TIMER_ALL_ACCESS);
     LARGE_INTEGER due;
@@ -98,7 +100,7 @@ static void gb_sleep_until(double t) {
 
 /* CPU seconds of the whole process, all threads */
 static double gb_cpu(void) {
-#if defined(_WIN32)
+#if defined(Q_OS_WIN)
     FILETIME created, exited, kernel, user;
     GetProcessTimes(GetCurrentProcess(), &created, &exited, &kernel, &user);
     ULONGLONG k = ((ULONGLONG)kernel.dwHighDateTime << 32) | kernel.dwLowDateTime;
@@ -112,13 +114,13 @@ static double gb_cpu(void) {
 }
 
 static double gb_peak_mb(void) {
-#if defined(_WIN32)
+#if defined(Q_OS_WIN)
     PROCESS_MEMORY_COUNTERS pmc;
     return GetProcessMemoryInfo(GetCurrentProcess(), &pmc, sizeof pmc) ? (double)pmc.PeakWorkingSetSize / 1048576.0 : 0;
 #else
     struct rusage ru;
     getrusage(RUSAGE_SELF, &ru);
-#if defined(__APPLE__)
+#if defined(Q_OS_MACOS)
     return (double)ru.ru_maxrss / 1048576.0;   /* bytes */
 #else
     return (double)ru.ru_maxrss / 1024.0;      /* kilobytes */

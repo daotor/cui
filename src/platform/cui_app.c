@@ -12,20 +12,20 @@ static bool cui__env_is(const char *name, const char *value) {
 }
 
 /* The platform's GPU renderer (cui_gpu_*), in builds that have it */
-#if defined(CUI_D3D12) && defined(_WIN32)
+#if defined(CUI_D3D12) && defined(Q_OS_WIN)
 #define CUI__APP_GPU 1
 #define CUI__APP_GPU_NAME "d3d12"
-#elif defined(CUI_METAL) && defined(__APPLE__)
+#elif defined(CUI_METAL) && defined(Q_OS_MACOS)
 #define CUI__APP_GPU 1
 #define CUI__APP_GPU_NAME "metal"
-#elif defined(CUI_VULKAN) && defined(__linux__)
+#elif defined(CUI_VULKAN) && defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
 #define CUI__APP_GPU 1
 #define CUI__APP_GPU_NAME "vulkan"
 #else
 #define CUI__APP_GPU 0
 #endif
 
-#if CUI__APP_GPU && defined(__linux__)
+#if CUI__APP_GPU && defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
 /* The X11 or Wayland backend's window as cui_gpu_create takes it, with its current size; the
  * other Linux backends (GLFW, SDL) do not have one. */
 extern cui_x11_window *cui__plat_x11_window(cui_app *app) __attribute__((weak));
@@ -97,7 +97,7 @@ cui_app *cui_app_create(const cui_app_desc *desc) {
     /* the platform's GPU renderer (Direct3D 12, Vulkan or Metal), when asked for:
      * CUI_RENDERER_GPU, or CUI_RENDERER=gpu or its name (d3d12, vulkan, metal) */
     if (d->renderer == CUI_RENDERER_GPU || cui__env_is("CUI_RENDERER", "gpu") || cui__env_is("CUI_RENDERER", CUI__APP_GPU_NAME)) {
-#if defined(__linux__)
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
         void *gpu_window = cui__plat_x11_window ? cui__plat_x11_window(app) : NULL;   /* only the X11 and Wayland backends lend their window */
 #else
         void *gpu_window = cui__plat_native(app);
@@ -242,7 +242,7 @@ void cui__app_render(cui_app *app) {
     if (w <= 0 || h <= 0) return;
 #if CUI__APP_GPU
     if (app->gpu) {
-#if defined(__linux__)
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
         cui__plat_x11_window(app);   /* the renderer reads the window's size from it */
         if (!cui__plat_gpu_frame || cui__plat_gpu_frame(app, w, h))
 #endif
@@ -384,7 +384,7 @@ bool cui_app_screenshot(cui_app *app, void *rgba, int width, int height) {
             app->in_frame = false;
         }
         dd = cui_get_draw_data(app->ui);
-#if defined(__linux__)
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
         cui__plat_x11_window(app);   /* the renderer reads the window's size from it */
 #endif
         if (dd->width_px <= 0 || dd->height_px <= 0 || !cui_gpu_render_capture(app->gpu, dd, rgba)) return false;

@@ -10,7 +10,7 @@
 #if defined(_MSC_VER)
 #pragma warning(disable: 4996) /* Portable C stdio, as used by the other test programs. */
 #endif
-#if defined(_WIN32)
+#if defined(Q_OS_WIN)
 #include <windows.h>
 #endif
 
@@ -124,7 +124,7 @@ static void native_places(void) {
     cui_ctx *ui = context(false);
     browser b = { "/" };
     frames(ui, &b, 3);
-#if defined(_WIN32) && !defined(CUI_NO_FILESYSTEM)
+#if defined(Q_OS_WIN) && !defined(CUI_NO_FILESYSTEM)
     DWORD drives = GetLogicalDrives();
     int found = 0, expected = 0;
     for (int k = 0; k < 26; k++) if (drives & ((DWORD)1 << k)) {
@@ -148,7 +148,7 @@ static void native_places(void) {
     /* Without a home directory there are no shortcuts to navigate; native storage and refresh
      * are checked above. Labels alone cannot tell a shortcut from a volume named "Documents". */
     const char *home_path = getenv("HOME");
-#if defined(_WIN32)
+#if defined(Q_OS_WIN)
     if (!home_path) home_path = getenv("USERPROFILE");
 #endif
     if (!home_path || !*home_path) {
@@ -158,7 +158,7 @@ static void native_places(void) {
     click_label(ui, &b, "Home"); frames(ui, &b, 2);
     cui_node *home = label(ui, "Home");
     CHECK(home && home->font == CUI_FONT_MEDIUM);
-#if defined(_WIN32) && !defined(CUI_NO_FILESYSTEM)
+#if defined(Q_OS_WIN) && !defined(CUI_NO_FILESYSTEM)
     char home_drive[] = "(A:)"; home_drive[1] = b.path[0];
     for (int j = 0; j < ui->node_count; j++) {
         cui_node *n = &ui->nodes[j];

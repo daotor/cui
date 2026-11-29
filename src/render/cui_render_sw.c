@@ -8,7 +8,7 @@
 #include "../cui_internal.h"
 #include "cui/cui_render.h"
 
-#if defined(_WIN32)
+#if defined(Q_OS_WIN)
 #  ifndef WIN32_LEAN_AND_MEAN
 #    define WIN32_LEAN_AND_MEAN
 #  endif
@@ -116,7 +116,7 @@ static void cui__sw_tex_destroy(void *user, cui_texture tex) {
 }
 
 static int cui__cpu_count(void) {
-#if defined(_WIN32)
+#if defined(Q_OS_WIN)
     SYSTEM_INFO si;
     GetSystemInfo(&si);
     return (int)si.dwNumberOfProcessors;
@@ -588,7 +588,7 @@ static void cui__sw_run(cui__sw_job *job) {
     }
 }
 
-#if defined(_WIN32)
+#if defined(Q_OS_WIN)
 static DWORD WINAPI cui__sw_thread(LPVOID p) { cui__sw_run(p); return 0; }
 #else
 static void *cui__sw_thread(void *p) { cui__sw_run(p); return NULL; }
@@ -617,7 +617,7 @@ static void cui__sw_paint_rect(cui_sw_renderer *r, const cui_draw_data *dd, void
         jobs[t].y0 = y0 + t * band; jobs[t].y1 = CUI_MIN(y1, y0 + (t + 1) * band);
     }
     if (threads == 1) { cui__sw_run(&jobs[0]); return; }
-#if defined(_WIN32)
+#if defined(Q_OS_WIN)
     HANDLE hs[32];
     for (int t = 1; t < threads; t++) hs[t] = CreateThread(NULL, 0, cui__sw_thread, &jobs[t], 0, NULL);
     cui__sw_run(&jobs[0]);

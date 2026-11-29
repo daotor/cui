@@ -5,7 +5,7 @@
 #include "../cui_internal.h"
 #include "cui/cui_render.h"
 
-#if defined(_WIN32)
+#if defined(Q_OS_WIN)
 #  define CUI_GLAPI __stdcall
 #else
 #  define CUI_GLAPI

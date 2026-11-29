@@ -29,7 +29,9 @@
 #ifndef CUI_INTERNAL_H
 #define CUI_INTERNAL_H
 
-#if !defined(_WIN32) && !defined(__APPLE__) && !defined(_POSIX_C_SOURCE)
+#include "cui/q_os.h"
+
+#if !defined(Q_OS_WIN) && !defined(Q_OS_APPLE) && !defined(_POSIX_C_SOURCE)
 #define _POSIX_C_SOURCE 200809L
 #endif
 

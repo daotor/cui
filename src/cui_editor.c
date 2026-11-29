@@ -927,7 +927,7 @@ static void cui__edf_keys(cui__edf *f) {
     cui_edit_state *e = &st->ed;
     cui_ctx *ui = E->ui;
     ui->edit = e;   /* cui_wants_keyboard, caret blink wakeups */
-#if defined(__APPLE__)
+#if defined(Q_OS_APPLE)
     f->word_mod = (f->mods & CUI_MOD_ALT) != 0; f->line_mod = (f->mods & CUI_MOD_SUPER) != 0;
 #else
     f->word_mod = (f->mods & CUI_MOD_CTRL) != 0; f->line_mod = false;

@@ -244,14 +244,14 @@ bool cui_emoji_font_load_system(cui_ctx *ui) {
     cui__emoji *e = cui__em(ui);
     if (!e) return false;
     e->tried_system = true;
-#if defined(_WIN32)
+#if defined(Q_OS_WIN)
     char p[300];
     const char *win = getenv("WINDIR");
     snprintf(p, sizeof p, "%s\\Fonts\\seguiemj.ttf", win ? win : "C:\\Windows");
     return cui_emoji_font_load_file(ui, p);
-#elif defined(__APPLE__)
+#elif defined(Q_OS_MACOS)
     return cui_emoji_font_load_file(ui, "/System/Library/Fonts/Apple Color Emoji.ttc");
-#elif defined(__wasm__) || defined(__EMSCRIPTEN__) || defined(CUI_NO_FILESYSTEM)
+#elif defined(Q_OS_WASM) || defined(CUI_NO_FILESYSTEM)
     return false;
 #else
     static const char *const paths[] = {

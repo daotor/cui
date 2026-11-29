@@ -84,7 +84,7 @@ static int cui__glfw_mods(int m) {
 
 static void cb_cursor(GLFWwindow *w, double x, double y) {
     cui_app *app = cui__glfw_app(w);
-#if defined(__APPLE__)
+#if defined(Q_OS_MACOS)
     cui_input_mouse_move(app->ui, (float)x, (float)y);
 #else
     float s; cui__glfw_scale(w, &s);
@@ -165,7 +165,7 @@ static bool cui__glfw_on_screen(int x, int y, int w) {
 static void cb_drop(GLFWwindow *w, int count, const char **paths) {
     double x = 0, y = 0;
     glfwGetCursorPos(w, &x, &y);
-#if !defined(__APPLE__)
+#if !defined(Q_OS_MACOS)
     float s; cui__glfw_scale(w, &s);
     x /= s; y /= s;
 #endif

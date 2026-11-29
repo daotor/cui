@@ -13,7 +13,7 @@
 #include "cui/cui.h"
 #include "cui/cui_render.h"
 
-#if defined(CUI_METAL) && defined(__APPLE__)
+#if defined(CUI_METAL) && defined(Q_OS_MACOS)
 
 #import <Cocoa/Cocoa.h>
 #import <Metal/Metal.h>

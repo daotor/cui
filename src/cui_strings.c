@@ -49,7 +49,7 @@ int cui__utc_offset(int64_t t64) {
     time_t t = (time_t)t64;
     struct tm lt, gt;
     /* a time out of range for struct tm fails and leaves both unset: treat it as UTC */
-#if defined(_WIN32)
+#if defined(Q_OS_WIN)
     if (localtime_s(&lt, &t) != 0 || gmtime_s(&gt, &t) != 0) return 0;
 #else
     if (!localtime_r(&t, &lt) || !gmtime_r(&t, &gt)) return 0;

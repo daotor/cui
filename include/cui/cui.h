@@ -43,6 +43,8 @@
 #ifndef CUI_H
 #define CUI_H
 
+#include "q_os.h"
+
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -60,9 +62,9 @@ extern "C" {
 #define CUI_VERSION_STRING "1.5.0"
 
 #ifndef CUI_API
-#  if defined(_WIN32) && defined(CUI_SHARED) && defined(CUI_BUILDING)
+#  if defined(Q_OS_WIN) && defined(CUI_SHARED) && defined(CUI_BUILDING)
 #    define CUI_API __declspec(dllexport)
-#  elif defined(_WIN32) && defined(CUI_SHARED)
+#  elif defined(Q_OS_WIN) && defined(CUI_SHARED)
 #    define CUI_API __declspec(dllimport)
 #  elif defined(__GNUC__) && defined(CUI_SHARED)
 #    define CUI_API __attribute__((visibility("default")))
@@ -249,7 +251,7 @@ typedef enum cui_mod {
 } cui_mod;
 
 /* The "primary" shortcut modifier: Command on macOS, Ctrl elsewhere. */
-#if defined(__APPLE__)
+#if defined(Q_OS_APPLE)
 #  define CUI_MOD_PRIMARY CUI_MOD_SUPER
 #else
 #  define CUI_MOD_PRIMARY CUI_MOD_CTRL

@@ -13,7 +13,7 @@
 #include "../cui_internal.h"
 #include "cui/cui_render.h"
 
-#if defined(CUI_D3D12) && defined(_WIN32)
+#if defined(CUI_D3D12) && defined(Q_OS_WIN)
 
 #include <windows.h>
 #include <d3d12.h>

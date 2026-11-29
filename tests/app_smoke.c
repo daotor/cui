@@ -97,7 +97,7 @@ static bool smoke_app_id_ok(cui_app *app) {
 }
 #endif
 
-#ifdef __APPLE__
+#ifdef Q_OS_MACOS
 #include <objc/message.h>
 #include <objc/runtime.h>
 #include <signal.h>
@@ -149,7 +149,7 @@ static bool smoke_follow_theme(void) {
     }
     cui_app_destroy(app);
     bool stop_ok = kept == other;
-#if defined(_WIN32) || defined(__APPLE__)
+#if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
     bool start_ok = back == os;                            /* these platforms always report a setting */
 #else
     bool start_ok = back == os || back == other;           /* X11 may not know the setting (Xvfb) */
@@ -228,7 +228,7 @@ int main(int argc, char **argv) {
     if (keep) XCloseDisplay(keep);
 #endif
     bool quit_ok = true;
-#ifdef __APPLE__
+#ifdef Q_OS_MACOS
     quit_ok = smoke_quit_menu();
 #endif
     return (ok && switched && paced && null_ok && app_id_ok && text_input_ok && theme_ok && quit_ok) ? 0 : 1;

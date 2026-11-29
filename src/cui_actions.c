@@ -1149,7 +1149,7 @@ const char *cui_key_name(cui_key k) {
 
 const char *cui_shortcut_label(cui_ctx *ui, cui_key_combo c) {
     if (!c.key) return "";
-#if defined(__APPLE__)
+#if defined(Q_OS_APPLE)
     return cui__frame_printf(ui, "%s%s%s%s%s", (c.mods & CUI_MOD_CTRL) ? "Ctrl " : "", (c.mods & CUI_MOD_ALT) ? "Opt " : "",
                              (c.mods & CUI_MOD_SHIFT) ? "Shift " : "", (c.mods & CUI_MOD_SUPER) ? "Cmd " : "", cui_key_name(c.key));
 #else

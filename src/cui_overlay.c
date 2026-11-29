@@ -1086,7 +1086,7 @@ static void cui__toasts_render(cui_ctx *ui) {
 cui_date cui_date_today(void) {
     time_t now = time(NULL);
     struct tm tmv;
-#if defined(_WIN32)
+#if defined(Q_OS_WIN)
     localtime_s(&tmv, &now);
 #else
     localtime_r(&now, &tmv);

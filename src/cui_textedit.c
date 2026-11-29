@@ -618,7 +618,7 @@ static cui__edit_result cui__edit_logic(cui_ctx *ui, cui_id id, cui_edit_state *
 
     int mods = ui->mods;
     c.shift = (mods & CUI_MOD_SHIFT) != 0;
-#if defined(__APPLE__)
+#if defined(Q_OS_APPLE)
     c.word_mod = (mods & CUI_MOD_ALT) != 0;     /* Option+arrow moves by word, Command+arrow to the line's end */
     c.line_mod = (mods & CUI_MOD_SUPER) != 0;
 #else
